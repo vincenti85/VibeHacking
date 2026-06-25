@@ -1,0 +1,54 @@
+{
+  "//": "claude-code-router config for the Oracle Cloud Ampere A1 server.",
+  "//1": "Switched provider from OpenRouter to OpenAI Codex, authenticated via OAuth (auth).",
+  "//2": "Place this file at ~/.claude-code-router/config.json on the A1 host, then `ccr restart`.",
+
+  "LOG": true,
+  "API_TIMEOUT_MS": 600000,
+
+  "//3": "HOST/APIKEY guard the local CCR gateway itself (not the upstream provider).",
+  "//4": "0.0.0.0 exposes it on the A1 server's network — keep APIKEY set and firewall the port.",
+  "HOST": "0.0.0.0",
+  "APIKEY": "CHANGE_ME_CCR_GATEWAY_KEY",
+
+  "Providers": [
+    {
+      "//": "=== NEW: OpenAI Codex provider (replaces the old openrouter provider) ===",
+      "name": "codex",
+      "//base": "Codex/Responses endpoint. For a ChatGPT/Codex OAuth login this is the chatgpt backend; for a platform.openai.com API key use https://api.openai.com/v1.",
+      "api_base_url": "https://chatgpt.com/backend-api/codex/responses",
+
+      "//auth": "Auth-based login. With requires_openai_auth, CCR forwards the OAuth credentials from ~/.codex/auth.json (the Codex CLI login) instead of a static key.",
+      "requires_openai_auth": true,
+      "api_key": "",
+
+      "models": [
+        "gpt-5-codex",
+        "gpt-5"
+      ],
+      "transformer": {
+        "use": ["codex"]
+      }
+    },
+
+    {
+      "//": "=== OLD openrouter provider — kept commented for rollback reference ===",
+      "//disabled": true,
+      "//name": "openrouter",
+      "//api_base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "//api_key": "sk-or-...",
+      "//models": ["anthropic/claude-sonnet-4", "openai/gpt-5"],
+      "//transformer": { "use": ["openrouter"] }
+    }
+  ],
+
+  "Router": {
+    "//": "All request classes now route to the codex provider.",
+    "default": "codex,gpt-5-codex",
+    "background": "codex,gpt-5-codex",
+    "think": "codex,gpt-5",
+    "longContext": "codex,gpt-5",
+    "longContextThreshold": 60000,
+    "webSearch": "codex,gpt-5"
+  }
+}
